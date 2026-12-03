@@ -56,7 +56,7 @@ async function HomeContent() {
           </p>
         </div>
         <Suspense fallback={<ArticleListSkeleton />}>
-          <ArticleList />
+          <ArticleList page={1} />
         </Suspense>
       </div>
     </main>

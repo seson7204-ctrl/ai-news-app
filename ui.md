@@ -124,11 +124,29 @@
 ### 카드 목록 그리드
 
 ```tsx
-<div className="grid gap-5 sm:grid-cols-2">…</div>
+<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">…</div>
 ```
 
-- 모바일은 1열, `sm`(640px) 이상은 2열입니다.
+- 모바일은 1열, `md`(768px) 이상은 2열, `lg`(1024px) 이상은 3열입니다.
 - 카드 순서는 최신순입니다.
+- 한 페이지에는 카드를 9개씩 보여줍니다(3열 × 3줄). 9개를 넘으면 목록 아래에 페이지 이동 막대를 둡니다.
+
+### 페이지 이동 막대
+
+```tsx
+<nav aria-label="페이지 이동" className="mt-10 flex items-center justify-center gap-1.5">…</nav>
+```
+
+- 순서: `처음` → `이전` → 페이지 번호 → `다음` → `끝`. 예: 100페이지 중 50페이지면 `[처음][이전] 1 … 48 49 [50] 51 52 … 100 [다음][끝]`.
+- 번호 규칙:
+  - 첫 페이지(1)와 마지막 페이지는 항상 보여줍니다.
+  - 현재 페이지 앞뒤로 2페이지씩 보여줍니다.
+  - 첫·마지막 페이지와 현재 페이지 주변 번호가 이어지지 않으면 그 자리에 `…`를 둡니다. 이어지면 `…`를 두지 않습니다.
+- `처음`·`이전`은 1페이지에서, `다음`·`끝`은 마지막 페이지에서 비활성화합니다.
+- 번호 버튼 기본: `min-w-9 rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-center text-sm font-medium text-emerald-800 hover:bg-emerald-50`
+- 현재 페이지: `rounded-full border border-emerald-700 bg-emerald-700 px-3 py-1.5 text-sm font-semibold text-white`에 `aria-current="page"`를 붙입니다.
+- 비활성화할 때는 링크 대신 `opacity-40`의 `span`으로 표시하고 `aria-disabled="true"`를 붙입니다.
+- 주소는 `/dashboard?page=2` 형식이고, 1페이지는 `/dashboard`입니다.
 
 ## 7. 버튼
 
@@ -151,7 +169,7 @@
 ## 9. 반응형
 
 - 모바일을 먼저 설계하고 `sm:`, `md:` 접두사로 넓힙니다.
-- 기준: `sm` 640px(카드 2열), `md` 768px(제목 영역을 한 줄로).
+- 기준: `md` 768px(카드 2열, 제목 영역을 한 줄로), `lg` 1024px(카드 3열).
 - 좌우 패딩은 항상 `px-6`입니다. 터치 대상은 최소 높이 36px 이상이고, 칩과 버튼은 `py-1.5` 이상입니다.
 
 ## 10. 접근성

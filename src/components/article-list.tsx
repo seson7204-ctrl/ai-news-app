@@ -1,11 +1,24 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { count, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { ArticleCard } from "./article-card";
+import { Pagination } from "./pagination";
 
-export async function ArticleList() {
+// 한 페이지에 보여줄 카드 수
+export const PAGE_SIZE = 9;
+
+const GRID_CLASS = "grid gap-5 md:grid-cols-2 lg:grid-cols-3";
+
+export async function ArticleList({ page }: { page: number }) {
   let rows;
+  let totalPages;
+  let currentPage;
   try {
+    const [{ total }] = await db.select({ total: count() }).from(articles);
+    totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    // 범위를 벗어난 페이지 번호(예: 기사가 줄어든 뒤)는 마지막 페이지로 맞춘다.
+    currentPage = Math.min(page, totalPages);
+
     rows = await db
       .select({ article: articles, categoryName: categories.name })
       .from(articles)
@@ -13,7 +26,11 @@ export async function ArticleList() {
       .orderBy(
         sql`${articles.publishedAt} desc nulls last`,
         desc(articles.createdAt),
-      );
+        // 발행 시각이 같은 기사도 페이지마다 순서가 흔들리지 않게 한다.
+        desc(articles.id),
+      )
+      .limit(PAGE_SIZE)
+      .offset((currentPage - 1) * PAGE_SIZE);
   } catch (error) {
     console.error("기사 목록을 불러오지 못했습니다.", error);
     return (
@@ -32,22 +49,25 @@ export async function ArticleList() {
   }
 
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      {rows.map(({ article, categoryName }) => (
-        <ArticleCard
-          key={article.id}
-          article={article}
-          categoryName={categoryName}
-        />
-      ))}
-    </div>
+    <>
+      <div className={GRID_CLASS}>
+        {rows.map(({ article, categoryName }) => (
+          <ArticleCard
+            key={article.id}
+            article={article}
+            categoryName={categoryName}
+          />
+        ))}
+      </div>
+      <Pagination page={currentPage} totalPages={totalPages} />
+    </>
   );
 }
 
 export function ArticleListSkeleton() {
   return (
-    <div className="grid gap-5 md:grid-cols-2" aria-busy="true">
-      {Array.from({ length: 4 }).map((_, i) => (
+    <div className={GRID_CLASS} aria-busy="true">
+      {Array.from({ length: PAGE_SIZE }).map((_, i) => (
         <div
           key={i}
           className="h-56 animate-pulse rounded-2xl border border-emerald-100 bg-white"
