@@ -1,5 +1,11 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Authentication
+
+The app uses Clerk. Set `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `CLERK_SECRET_KEY` in `.env.local` using the keys from your Clerk application. Keep `.env.local` private and do not commit it.
+
+The home page shows a sign-in button that opens Clerk in a modal. Other app routes are protected and unauthenticated users are sent back to the home page. To allow only your own email address, restrict sign-ups to that address in the Clerk Dashboard.
+
 ## Getting Started
 
 First, run the development server:
