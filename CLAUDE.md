@@ -8,6 +8,10 @@ Only the unmodified `create-next-app` scaffold exists (Next.js 16.5, React 19, T
 
 The PRD's stack packages (Clerk, Drizzle + Neon, Anthropic SDK, rss-parser, Notion MCP) are **not installed yet**.
 
+## UI guide
+
+`ui.md` (Korean) is the UI style guide: Tailwind classes, colors, typography, layout, category bar, cards and state screens. Read it before writing or changing any UI, and update it first if a new color or spacing value is needed.
+
 ## Commands
 
 ```bash
@@ -35,7 +39,7 @@ Single-user personal app that collects English AI news, has Claude translate/sum
 - **Categories**: user-editable CRUD at any time. Default drafts: 모델/연구, 기업/투자, 제품/서비스, 규제/윤리, 기타. Deleting a category moves its articles to `기타`. No automatic re-classification; a manual "재분류" button re-runs Claude over existing articles with the current categories.
 - **Notion save**: via Notion MCP server (PRD leans toward a local MCP server using an Integration token for this server-side app; final choice undecided); the saved state (`notionPageUrl`) turns the card's button into "저장됨" to prevent duplicates.
 - **Retention**: articles auto-deleted after 30 days (Notion content unaffected).
-- **Data model** (Drizzle/Postgres): `categories(id, name, createdAt)`, `articles(id, source, url unique, titleEn, titleKo, summaryKo, categoryId, publishedAt, fetchedAt, notionPageUrl nullable)`.
+- **Data model** (Drizzle/Postgres): `src/db/schema.ts` mirrors the *actual* tables in Neon project `ai-news20261202`, not the PRD draft: `categories(id, userId, name, slug, color, createdAt)`, `articles(id, userId, source, url, titleOrig, titleKo?, summaryKo?, categoryId? → set null, publishedAt?, notionPageUrl?, createdAt, author?, snippet?)`, unique on `(userId, url)` / `(userId, name)`. The DB has 4 applied migrations but `drizzle/` has only 2, so never run `db:generate`/`db:migrate`/`db:push` against it. Reads don't filter by `userId` (single-owner app).
 - **Secrets**: Clerk, Neon, Claude, Notion keys live in env vars and must stay server-side.
 
 ## Success criteria (PRD §10)
