@@ -15,10 +15,16 @@ async function main() {
   const { db } = await import("./index");
   const { categories } = await import("./schema");
 
+  // categories.user_id는 NOT NULL이다. 시드할 Clerk 사용자 ID를 환경 변수로 받는다.
+  const userId = process.env.SEED_USER_ID;
+  if (!userId) {
+    throw new Error("SEED_USER_ID 환경 변수(Clerk 사용자 ID)가 필요합니다.");
+  }
+
   await db
     .insert(categories)
-    .values(DEFAULT_CATEGORIES.map((name) => ({ name })))
-    .onConflictDoNothing({ target: categories.name });
+    .values(DEFAULT_CATEGORIES.map((name) => ({ userId, name })))
+    .onConflictDoNothing({ target: [categories.userId, categories.name] });
 
   const rows = await db.select().from(categories);
   console.log(`categories: ${rows.map((r) => r.name).join(", ")}`);
