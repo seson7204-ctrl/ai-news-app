@@ -68,7 +68,7 @@
 
 ## 7. 데이터 모델 (초안)
 - `categories`: id, name, createdAt
-- `articles`: id, source, url(unique), titleEn, titleKo, summaryKo, categoryId, publishedAt, fetchedAt, notionPageUrl(nullable)
+- `articles`: id, source, url(unique), author(nullable, 원문 작성자), titleEn, titleKo, summaryKo, categoryId, publishedAt, fetchedAt, notionPageUrl(nullable)
 
 ## 8. 비기능 요구사항
 - API 키(Clerk, Neon, Claude, Notion)는 환경변수로 관리하고 클라이언트에 노출하지 않는다.
