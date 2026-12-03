@@ -1,0 +1,169 @@
+# UI 가이드 — AI 뉴스 수집기
+
+해외 AI 뉴스를 한국어 카드로 보여주는 대시보드의 UI 가이드입니다. 스타일링은 **Tailwind CSS v4** 유틸리티 클래스로만 작성하고, 별도 CSS 파일은 만들지 않습니다. 아래 값은 현재 코드(`globals.css`, `page.tsx`, `article-card.tsx`)와 맞춰져 있습니다.
+
+## 1. 디자인 원칙
+
+- **깔끔함**: 장식을 줄이고 여백과 얇은 테두리로 영역을 나눕니다. 그림자는 `shadow-sm`이 기본이고, hover일 때만 `shadow-md`를 씁니다.
+- **읽기 편함**: 본문은 `leading-7` 이상의 줄 간격을 쓰고 대비를 충분히 줍니다. 한 줄이 너무 길어지지 않도록 콘텐츠 폭은 `max-w-5xl`로 제한합니다.
+- **한 가지 강조색**: 에메랄드 하나만 강조색으로 씁니다. 상태 표시(오류 등)에만 다른 색을 씁니다.
+- **한국어 우선**: 한국어 제목과 요약이 시각적으로 가장 눈에 띄어야 합니다. 영어 원제는 보조 정보로 취급합니다.
+
+## 2. 색상
+
+모든 색은 Tailwind 기본 팔레트를 씁니다. 임의 hex 값은 쓰지 않습니다.
+
+| 용도 | 클래스 |
+| --- | --- |
+| 페이지 배경 | `bg-emerald-50/50` (`body`는 `--background: #f3faf6`) |
+| 카드·헤더 표면 | `bg-white` |
+| 기본 테두리 | `border-emerald-100` |
+| 구분선(카드 내부) | `border-emerald-50` |
+| 제목 텍스트 | `text-emerald-950` |
+| 본문 텍스트 | `text-emerald-950/80` |
+| 보조 텍스트 | `text-emerald-900/60` |
+| 흐린 텍스트(영어 원제) | `text-emerald-900/50` |
+| 강조·링크 | `text-emerald-700`, hover `text-emerald-900` |
+| 주요 버튼 | `bg-emerald-700 text-white`, hover `bg-emerald-800` |
+| 오류 | `bg-red-50 text-red-700 border-red-100` |
+
+## 3. 타이포그래피
+
+폰트는 `Noto Sans KR`(`font-sans`)이고, 코드나 숫자는 `font-mono`입니다.
+
+| 요소 | 클래스 |
+| --- | --- |
+| 페이지 제목 | `text-2xl font-bold tracking-tight text-emerald-950` |
+| 페이지 설명 | `mt-1.5 text-sm text-emerald-900/60` |
+| 카드 제목(한국어) | `text-lg font-bold leading-snug tracking-tight` |
+| 카드 원제(영어) | `text-sm leading-snug text-emerald-900/50` |
+| 카드 요약 | `text-[15px] leading-7 text-emerald-950/80` |
+| 메타 정보(출처·날짜) | `text-xs` |
+
+## 4. 레이아웃
+
+```
+┌──────────────────────────────────────────────┐
+│ 헤더 (sticky)   ● AI 뉴스 수집기       [User] │
+├──────────────────────────────────────────────┤
+│  오늘의 AI 뉴스                [뉴스 가져오기] │
+│  해외 AI 소식을 …                              │
+│                                              │
+│  [전체] [모델/연구] [기업/투자] … [＋ 추가]    │  ← 카테고리 바
+│                                              │
+│  ┌────────────┐  ┌────────────┐              │
+│  │ 뉴스 카드   │  │ 뉴스 카드   │              │
+│  └────────────┘  └────────────┘              │
+└──────────────────────────────────────────────┘
+```
+
+- **페이지 컨테이너**: `mx-auto w-full max-w-5xl px-6 py-10`
+- **헤더**: `sticky top-0 z-10 border-b border-emerald-100 bg-white/90 backdrop-blur`. 안쪽은 `max-w-5xl`로 맞추고, 왼쪽에 로고(앱 이름), 오른쪽에 `UserButton`을 둡니다.
+- **로고**: 앱 이름 `AI 뉴스 수집기` 앞에 `size-2.5 rounded-full bg-emerald-500` 점을 붙입니다.
+- **제목 영역**: 왼쪽에 제목과 설명을 두고 오른쪽에 '뉴스 가져오기' 버튼을 둡니다. `flex items-end justify-between gap-4`로 배치하며, 좁은 화면에서는 `flex-col items-start`로 쌓습니다.
+- **섹션 간격**: 제목 영역 → 카테고리 바 → 카드 목록 순서이고, 사이 간격은 `mb-6`~`mb-8`입니다.
+
+## 5. 카테고리 바
+
+뉴스 카드 목록 **바로 위**에 가로로 나열합니다. 순서는 `전체` → 각 카테고리 → **맨 끝에 `＋ 카테고리 추가` 버튼**입니다.
+
+### 컨테이너
+
+```tsx
+<nav aria-label="카테고리" className="mb-6 flex flex-wrap items-center gap-2">
+  {/* 전체, 카테고리 칩들, 추가 버튼 */}
+</nav>
+```
+
+- 칩이 많아지면 줄바꿈(`flex-wrap`)하고, 가로 스크롤은 쓰지 않습니다.
+
+### 카테고리 칩
+
+| 상태 | 클래스 |
+| --- | --- |
+| 기본 | `rounded-full border border-emerald-200 bg-white px-4 py-1.5 text-sm font-medium text-emerald-800 transition-colors hover:bg-emerald-50` |
+| 선택됨 | `rounded-full border border-emerald-700 bg-emerald-700 px-4 py-1.5 text-sm font-semibold text-white` |
+
+- 선택된 칩에는 `aria-current="true"`를 붙입니다.
+- `전체`는 항상 첫 번째 칩이고 삭제하거나 이름을 바꿀 수 없습니다.
+- 카테고리 이름 옆에 기사 개수를 보여줄 때는 `ml-1.5 text-xs opacity-70`로 씁니다.
+
+### 카테고리 추가 버튼
+
+칩과 같은 크기이지만 **점선 테두리**로 구분해서 "항목이 아니라 동작"임을 드러냅니다. 반드시 목록의 마지막에 둡니다.
+
+```tsx
+<button
+  type="button"
+  className="rounded-full border border-dashed border-emerald-300 px-4 py-1.5 text-sm font-medium text-emerald-700 transition-colors hover:border-emerald-500 hover:bg-emerald-50"
+>
+  ＋ 카테고리 추가
+</button>
+```
+
+- 클릭하면 같은 자리에서 입력창으로 바뀌는 인라인 방식을 기본으로 합니다.
+  - 입력창: `rounded-full border border-emerald-300 bg-white px-4 py-1.5 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200`
+  - `Enter`는 저장, `Esc`는 취소입니다.
+- 수정·삭제는 칩에 hover하거나 포커스할 때 나타나는 작은 아이콘 버튼으로 둡니다. 삭제하기 전에는 확인 단계를 거치고, 삭제하면 그 카테고리의 기사는 `기타`로 이동한다는 문구를 보여줍니다.
+
+## 6. 뉴스 카드
+
+현재 `src/components/article-card.tsx` 구현이 기준입니다.
+
+- **컨테이너**: `flex flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md`
+- **상단 메타 줄**: `카테고리 배지 · 출처 · 날짜` 순서입니다.
+  - 배지: `rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white`
+  - 출처: `font-medium text-emerald-800`
+  - 날짜: `text-emerald-900/60`, 한국어 형식(예: `2026년 12월 3일`), 시간대는 `Asia/Seoul`입니다.
+- **제목**: 한국어 제목(굵게) 아래에 영어 원제(흐리게)를 둡니다.
+- **요약**: 한국어 요약이 남는 높이를 채웁니다(`flex-1`). 이렇게 하면 같은 줄의 카드 하단이 정렬됩니다.
+- **푸터**: `border-t border-emerald-50 pt-4`로 본문과 나눕니다. 왼쪽에 `원문 보기 ↗`(새 탭, `rel="noopener noreferrer"`)를 두고, 오른쪽에 Notion 저장 상태를 둡니다.
+  - 저장 전: `NOTION 저장` 버튼 — `rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50`
+  - 저장 후: `✓ 저장됨` — `rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100`. Notion 페이지로 연결되는 링크입니다.
+
+### 카드 목록 그리드
+
+```tsx
+<div className="grid gap-5 sm:grid-cols-2">…</div>
+```
+
+- 모바일은 1열, `sm`(640px) 이상은 2열입니다.
+- 카드 순서는 최신순입니다.
+
+## 7. 버튼
+
+| 종류 | 클래스 |
+| --- | --- |
+| 주요 | `rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50` |
+| 보조 | `rounded-lg border border-emerald-200 bg-white px-5 py-2.5 text-sm font-medium text-emerald-800 hover:bg-emerald-50` |
+| 칩/알약 | 5장(카테고리 바)과 6장(카드 푸터) 참고 |
+
+- 키보드 포커스를 항상 보이게 합니다. `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600`를 모든 인터랙티브 요소에 붙입니다.
+- 작업 중에는 버튼을 `disabled`로 만들고 라벨을 바꿉니다(예: `가져오는 중…`).
+
+## 8. 상태 화면
+
+- **로딩**: 카드 모양의 스켈레톤(`animate-pulse`, `bg-emerald-100` 블록)을 같은 그리드에 보여줍니다. `ArticleListSkeleton`을 재사용합니다.
+- **빈 목록**: 점선 테두리 박스를 가운데 정렬로 둡니다. `rounded-2xl border border-dashed border-emerald-200 bg-white/60 p-12 text-center text-sm text-emerald-900/60` 안에 "아직 가져온 뉴스가 없습니다. '뉴스 가져오기'를 눌러보세요."를 씁니다.
+- **오류**: `rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700`, `role="alert"`를 붙입니다. 무엇이 실패했는지 한 문장으로 쓰고, 다시 시도할 수 있게 합니다.
+- **비로그인**: 가운데 정렬된 카드(`max-w-md`)에 제목, 안내 문구, 로그인 버튼을 둡니다. 현재 `page.tsx`를 따릅니다.
+
+## 9. 반응형
+
+- 모바일을 먼저 설계하고 `sm:`, `md:` 접두사로 넓힙니다.
+- 기준: `sm` 640px(카드 2열), `md` 768px(제목 영역을 한 줄로).
+- 좌우 패딩은 항상 `px-6`입니다. 터치 대상은 최소 높이 36px 이상이고, 칩과 버튼은 `py-1.5` 이상입니다.
+
+## 10. 접근성
+
+- 본문 텍스트의 대비는 WCAG AA(4.5:1) 이상이어야 합니다. 본문에는 `text-emerald-900/50`보다 옅은 색을 쓰지 않습니다. 그 색은 영어 원제 같은 보조 정보용입니다.
+- 색만으로 상태를 전달하지 않습니다. 선택된 칩은 `aria-current`를 쓰고, 저장 상태는 `✓` 기호와 글자로 표시합니다.
+- 아이콘만 있는 버튼에는 `aria-label`을 붙입니다.
+- 외부 링크는 새 탭으로 열리는 것을 "↗"로 표시합니다.
+
+## 11. 구현 시 지킬 점
+
+- 반복되는 UI는 `src/components/`의 컴포넌트로 분리합니다. 카테고리 바는 `category-bar.tsx`를 권장합니다.
+- 새 색이나 간격 값이 필요하면 이 문서를 먼저 고친 뒤 코드에 반영합니다.
+- 다크 모드는 현재 범위에 없습니다. 도입하려면 따로 결정합니다.
+- Next.js 16의 변경 사항이 있으므로, 새 라우트나 컴포넌트를 만들기 전에 `node_modules/next/dist/docs/`를 확인합니다.
