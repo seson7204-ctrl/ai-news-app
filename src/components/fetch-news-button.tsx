@@ -38,6 +38,15 @@ export function FetchNewsButton() {
           <p>
             {state.result.added}건 추가됨 (중복 {state.result.skipped}건 제외)
           </p>
+          <p>{state.result.enriched}건 번역·요약·분류 완료</p>
+          {state.result.enrichError || state.result.enrichFailed > 0 ? (
+            <p className="mt-1 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-red-700">
+              {state.result.enrichError
+                ? "번역·요약을 시작하지 못했습니다."
+                : `${state.result.enrichFailed}건 번역에 실패했습니다.`}{" "}
+              원문으로 표시되며 다음에 가져올 때 다시 시도합니다.
+            </p>
+          ) : null}
           {state.result.failedSources.length > 0 ? (
             <p className="mt-1 rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-red-700">
               {state.result.failedSources.join(", ")} 피드를 가져오지 못했습니다.
