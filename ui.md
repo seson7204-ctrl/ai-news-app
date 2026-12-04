@@ -61,6 +61,9 @@
 - **헤더**: `sticky top-0 z-10 border-b border-emerald-100 bg-white/90 backdrop-blur`. 안쪽은 `max-w-5xl`로 맞추고, 왼쪽에 로고(앱 이름), 오른쪽에 `UserButton`을 둡니다.
 - **로고**: 앱 이름 `AI 뉴스 수집기` 앞에 `size-2.5 rounded-full bg-emerald-500` 점을 붙입니다.
 - **제목 영역**: 왼쪽에 제목과 설명을 두고 오른쪽에 '뉴스 가져오기' 버튼을 둡니다. `flex items-end justify-between gap-4`로 배치하며, 좁은 화면에서는 `flex-col items-start`로 쌓습니다.
+- **총 뉴스 개수 배지**: 제목 `오늘의 AI 뉴스` 오른쪽에 둡니다(`src/components/news-count-badge.tsx`). DB에 저장된 전체 기사 수를 `총 20개 뉴스`로 보여주며, 카테고리·검색 필터와 상관없이 전체 개수입니다. 제목과 배지는 `flex flex-wrap items-center gap-3`로 묶습니다.
+  - 클래스: `rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800`. 숫자는 `font-mono`로 씁니다.
+  - 불러오는 중에는 `h-7 w-24 animate-pulse rounded-full bg-emerald-100` 스켈레톤을, DB 조회에 실패하면 배지를 숨깁니다(목록 영역이 오류를 보여줍니다).
 - **섹션 간격**: 제목 영역 → 카테고리 바 → 카드 목록 순서이고, 사이 간격은 `mb-6`~`mb-8`입니다.
 
 ## 5. 카테고리 바

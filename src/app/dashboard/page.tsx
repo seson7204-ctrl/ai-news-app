@@ -3,11 +3,12 @@ import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import { Suspense } from "react";
 import { FetchNewsButton } from "@/components/fetch-news-button";
-import {
-  ArticleList,
-  ArticleListSkeleton,
-} from "@/components/article-list";
+import { ArticleList, ArticleListSkeleton } from "@/components/article-list";
 import { CategoryBar } from "@/components/category-bar";
+import {
+  NewsCountBadge,
+  NewsCountBadgeSkeleton,
+} from "@/components/news-count-badge";
 import { SearchBar } from "@/components/search-bar";
 
 export const metadata: Metadata = {
@@ -17,9 +18,18 @@ export const metadata: Metadata = {
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 // searchParams는 요청 시점에 정해지므로 Suspense 안쪽에서 읽는다.
-async function DashboardArticles({ searchParams }: { searchParams: SearchParams }) {
-  const { page: pageParam, category: categoryParam, q: qParam } = await searchParams;
-  const query = (Array.isArray(qParam) ? qParam[0] : qParam)?.trim().slice(0, 100) ?? "";
+async function DashboardArticles({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
+  const {
+    page: pageParam,
+    category: categoryParam,
+    q: qParam,
+  } = await searchParams;
+  const query =
+    (Array.isArray(qParam) ? qParam[0] : qParam)?.trim().slice(0, 100) ?? "";
   const parsed = Number(Array.isArray(pageParam) ? pageParam[0] : pageParam);
   // 숫자가 아니거나 1보다 작은 값은 1페이지로 본다.
   const page = Number.isInteger(parsed) && parsed >= 1 ? parsed : 1;
@@ -28,7 +38,9 @@ async function DashboardArticles({ searchParams }: { searchParams: SearchParams 
   );
   // 올바른 카테고리 번호가 아니면 전체 보기로 본다.
   const categoryId =
-    Number.isInteger(parsedCategory) && parsedCategory >= 1 ? parsedCategory : null;
+    Number.isInteger(parsedCategory) && parsedCategory >= 1
+      ? parsedCategory
+      : null;
   return (
     <>
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
@@ -64,10 +76,13 @@ export default function DashboardPage({
 
       <div className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
         <div className="mb-8 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold tracking-tight text-emerald-950">
               오늘의 AI 뉴스
             </h1>
+            <Suspense fallback={<NewsCountBadgeSkeleton />}>
+              <NewsCountBadge />
+            </Suspense>
           </div>
           <FetchNewsButton />
         </div>
