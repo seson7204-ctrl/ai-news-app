@@ -22,6 +22,19 @@ npm run lint    # eslint (flat config, eslint.config.mjs)
 
 No test script is configured, so there is no single-test command yet.
 
+## Slash commands
+
+Project commands live in `.claude/commands/`.
+
+- `/news-workflow [branch-name]` — new-feature workflow (`.claude/commands/news-workflow.md`). Run the steps in order:
+  1. Check the current state (`git status`, current branch). If not on `main`, warn (and mention uncommitted changes), ask before running `git checkout main`, and stop if the user declines.
+  2. Create the branch from `$ARGUMENTS`. If omitted, ask what to build and suggest a lowercase-hyphen English name (e.g. `add-rss-feed-parser`). If the name already exists, ask for another.
+  3. Announce "이제 개발을 시작하세요!" and recap this file's stack and conventions.
+  4. On `완료`/`done`: list changed files, propose a commit message (follow the commit convention here, else `git log` style), and after confirmation `git add` (skip `.env*`/secrets), commit, checkout `main` and merge. On a merge conflict, show the files and discuss — never resolve silently.
+  5. Summarize the work (branch, feature, changed files, commit message/hash, merge result), then ask whether to delete the merged branch.
+
+  Never commits or merges without user confirmation.
+
 ## Next.js version warning
 
 `AGENTS.md` states this Next.js version has breaking changes versus common knowledge. Read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code, and heed deprecation notices. `next dev` rewrites the `AGENTS.md` block, so leave it in place.
@@ -44,4 +57,4 @@ Single-user personal app that collects English AI news, has Claude translate/sum
 
 ## Success criteria (PRD §10)
 
-Non-allowed users cannot access the app; one fetch click yields Korean cards from both sources with no duplicates on re-click; cards are categorized and the filter works; category add/edit/delete and re-classify work; Notion save works without duplicates; articles older than 30 days are deleted.
+Non-allowed users cannot access the app; one fetch click yields Korean cards from both sources with no duplicates on re-click; cards are categorized and the filter works; category add/edit/delete and re-classify work; Notion save works without duplicates; articles older than 30 days are delete
