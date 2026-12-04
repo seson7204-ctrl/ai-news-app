@@ -1,4 +1,5 @@
 import type { Article } from "@/db/schema";
+import { DeleteNewsButton } from "./delete-news-button";
 import { SaveNewsButton } from "./save-news-button";
 
 type ArticleCardProps = {
@@ -20,8 +21,12 @@ export function ArticleCard({ article, categoryName }: ArticleCardProps) {
   const date = article.publishedAt ?? article.createdAt;
 
   return (
-    <article className="flex flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md">
-      <div className="flex flex-wrap items-center gap-2 text-xs">
+    <article
+      data-article-id={article.id}
+      className="relative flex flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+    >
+      <DeleteNewsButton articleId={article.id} />
+      <div className="flex flex-wrap items-center gap-2 pr-8 text-xs">
         <span className="rounded-full bg-emerald-600 px-2.5 py-1 font-semibold text-white">
           {categoryName ?? "미분류"}
         </span>

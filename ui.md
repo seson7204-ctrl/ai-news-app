@@ -130,6 +130,8 @@
   - 저장 전: `뉴스 저장` 버튼(클릭하면 Notion 데이터베이스에 저장, 저장 중에는 `저장 중…`으로 바뀌고 비활성화) — `rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50`
   - 저장 후: `✓ 저장됨` — `rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100`. Notion 페이지로 연결되는 링크입니다.
 
+- **삭제 버튼**: 카드 오른쪽 상단(`absolute right-3 top-3`, 카드 컨테이너에 `relative`)에 `×` 아이콘 버튼을 둡니다(`src/components/delete-news-button.tsx`). `size-8 rounded-full text-emerald-900/60 hover:bg-red-50 hover:text-red-700`, `aria-label="뉴스 삭제"`. 누르면 DB에서 기사를 삭제하고 카드가 사라집니다. 삭제 중에는 `…`로 바뀌고 비활성화되며, 실패하면 버튼 아래에 오류 문구를 보여줍니다. 메타 줄에는 `pr-8`을 줘서 버튼과 겹치지 않게 합니다.
+
 ### 카드 목록 그리드
 
 ```tsx
