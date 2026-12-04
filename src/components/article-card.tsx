@@ -1,4 +1,5 @@
 import type { Article } from "@/db/schema";
+import { SaveNewsButton } from "./save-news-button";
 
 type ArticleCardProps = {
   article: Article;
@@ -57,16 +58,10 @@ export function ArticleCard({ article, categoryName }: ArticleCardProps) {
         >
           원문 보기 ↗
         </a>
-        {article.notionPageUrl ? (
-          <a
-            href={article.notionPageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-          >
-            ✓ 저장됨
-          </a>
-        ) : null}
+        <SaveNewsButton
+          articleId={article.id}
+          notionPageUrl={article.notionPageUrl}
+        />
       </footer>
     </article>
   );

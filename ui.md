@@ -118,7 +118,7 @@
 - **제목**: 한국어 제목(굵게) 아래에 영어 원제(흐리게)를 둡니다.
 - **요약**: 한국어 요약이 남는 높이를 채웁니다(`flex-1`). 이렇게 하면 같은 줄의 카드 하단이 정렬됩니다.
 - **푸터**: `border-t border-emerald-50 pt-4`로 본문과 나눕니다. 왼쪽에 `원문 보기 ↗`(새 탭, `rel="noopener noreferrer"`)를 두고, 오른쪽에 Notion 저장 상태를 둡니다.
-  - 저장 전: `NOTION 저장` 버튼 — `rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50`
+  - 저장 전: `뉴스 저장` 버튼(클릭하면 Notion 데이터베이스에 저장, 저장 중에는 `저장 중…`으로 바뀌고 비활성화) — `rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50`
   - 저장 후: `✓ 저장됨` — `rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100`. Notion 페이지로 연결되는 링크입니다.
 
 ### 카드 목록 그리드
