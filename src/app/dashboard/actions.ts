@@ -17,6 +17,7 @@ export async function fetchNewsAction(): Promise<FetchNewsState> {
   try {
     const result = await collectNews(userId);
     revalidatePath("/dashboard");
+    revalidatePath("/");
     return { ok: true, result };
   } catch (error) {
     console.error("뉴스 수집에 실패했습니다.", error);

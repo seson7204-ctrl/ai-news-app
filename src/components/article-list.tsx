@@ -9,12 +9,22 @@ export const PAGE_SIZE = 9;
 
 const GRID_CLASS = "grid gap-5 md:grid-cols-2 lg:grid-cols-3";
 
-export async function ArticleList({ page }: { page: number }) {
+export async function ArticleList({
+  page,
+  categoryId = null,
+}: {
+  page: number;
+  categoryId?: number | null;
+}) {
   let rows;
   let totalPages;
   let currentPage;
   try {
-    const [{ total }] = await db.select({ total: count() }).from(articles);
+    const filter = categoryId === null ? undefined : eq(articles.categoryId, categoryId);
+    const [{ total }] = await db
+      .select({ total: count() })
+      .from(articles)
+      .where(filter);
     totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
     // 범위를 벗어난 페이지 번호(예: 기사가 줄어든 뒤)는 마지막 페이지로 맞춘다.
     currentPage = Math.min(page, totalPages);
@@ -23,6 +33,7 @@ export async function ArticleList({ page }: { page: number }) {
       .select({ article: articles, categoryName: categories.name })
       .from(articles)
       .leftJoin(categories, eq(articles.categoryId, categories.id))
+      .where(filter)
       .orderBy(
         sql`${articles.publishedAt} desc nulls last`,
         desc(articles.createdAt),
@@ -43,7 +54,9 @@ export async function ArticleList({ page }: { page: number }) {
   if (rows.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-emerald-200 bg-white px-6 py-12 text-center text-emerald-900/60">
-        아직 수집된 뉴스가 없습니다.
+        {categoryId === null
+          ? "아직 수집된 뉴스가 없습니다."
+          : "이 카테고리에는 아직 기사가 없습니다."}
       </p>
     );
   }
@@ -59,7 +72,11 @@ export async function ArticleList({ page }: { page: number }) {
           />
         ))}
       </div>
-      <Pagination page={currentPage} totalPages={totalPages} />
+      <Pagination
+        page={currentPage}
+        totalPages={totalPages}
+        categoryId={categoryId}
+      />
     </>
   );
 }

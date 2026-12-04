@@ -5,6 +5,8 @@ import {
   ArticleList,
   ArticleListSkeleton,
 } from "@/components/article-list";
+import { CategoryBar } from "@/components/category-bar";
+import { FetchNewsButton } from "@/components/fetch-news-button";
 
 async function HomeContent() {
   const { isAuthenticated } = await auth();
@@ -47,14 +49,17 @@ async function HomeContent() {
         </div>
       </header>
       <div className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold tracking-tight text-emerald-950">
-            오늘의 AI 뉴스
-          </h1>
-          <p className="mt-1.5 text-sm text-emerald-900/60">
-            해외 AI 소식을 한국어 제목과 요약으로 확인하세요.
-          </p>
+        <div className="mb-8 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-emerald-950">
+              오늘의 AI 뉴스
+            </h1>
+          </div>
+          <FetchNewsButton />
         </div>
+        <Suspense fallback={<div className="mb-6 h-9" aria-hidden="true" />}>
+          <CategoryBar selectedId={null} />
+        </Suspense>
         <Suspense fallback={<ArticleListSkeleton />}>
           <ArticleList page={1} />
         </Suspense>
