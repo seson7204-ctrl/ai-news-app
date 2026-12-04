@@ -15,6 +15,8 @@ type Item = { id: number; name: string; count: number };
 type Props = {
   total: number;
   selectedId: number | null;
+  // 검색어. 카테고리를 바꿔도 유지한다.
+  query: string;
   items: Item[];
 };
 
@@ -30,11 +32,15 @@ const inputClass =
 const iconButton =
   "flex size-6 items-center justify-center rounded-full border border-emerald-200 bg-white text-xs text-emerald-800 shadow-sm hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-emerald-600";
 
-function hrefFor(id: number | null) {
-  return id === null ? "/dashboard" : `/dashboard?category=${id}`;
+function hrefFor(id: number | null, query: string) {
+  const params = new URLSearchParams();
+  if (id !== null) params.set("category", String(id));
+  if (query) params.set("q", query);
+  const qs = params.toString();
+  return qs ? `/dashboard?${qs}` : "/dashboard";
 }
 
-export function CategoryBarClient({ total, selectedId, items }: Props) {
+export function CategoryBarClient({ total, selectedId, query, items }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [adding, setAdding] = useState(false);
@@ -89,10 +95,10 @@ export function CategoryBarClient({ total, selectedId, items }: Props) {
   }
 
   return (
-    <div className="mb-6">
+    <div className="min-w-0 flex-1">
       <nav aria-label="카테고리" className="flex flex-wrap items-center gap-2">
         <Link
-          href={hrefFor(null)}
+          href={hrefFor(null, query)}
           aria-current={selectedId === null ? "true" : undefined}
           className={selectedId === null ? chipSelected : chipDefault}
         >
@@ -143,7 +149,7 @@ export function CategoryBarClient({ total, selectedId, items }: Props) {
                     run(
                       () => deleteCategoryAction(item.id),
                       () => {
-                        if (selected) router.push("/dashboard");
+                        if (selected) router.push(hrefFor(null, query));
                       },
                     )
                   }
@@ -166,7 +172,7 @@ export function CategoryBarClient({ total, selectedId, items }: Props) {
           return (
             <span key={item.id} className="group relative">
               <Link
-                href={hrefFor(item.id)}
+                href={hrefFor(item.id, query)}
                 aria-current={selected ? "true" : undefined}
                 className={selected ? chipSelected : chipDefault}
               >

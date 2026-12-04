@@ -106,6 +106,15 @@
   - `Enter`는 저장, `Esc`는 취소입니다.
 - 수정·삭제는 칩에 hover하거나 포커스할 때 나타나는 작은 아이콘 버튼으로 둡니다. 삭제하기 전에는 확인 단계를 거치고, 삭제하면 그 카테고리의 기사는 `기타`로 이동한다는 문구를 보여줍니다.
 
+### 검색 바
+
+카테고리 바와 **같은 줄의 오른쪽 끝**에 둡니다(`src/components/search-bar.tsx`). 좁은 화면(`md` 미만)에서는 카테고리 바 아래로 쌓입니다. `검색` 버튼을 누르거나 `Enter`를 치면 `/dashboard?q=키워드`로 이동합니다.
+
+- 입력창: 카테고리 추가 입력창과 같은 클래스(`rounded-full border border-emerald-300 … focus:ring-emerald-200`), `md` 이상에서는 `w-56`.
+- `검색` 버튼: 선택된 칩과 같은 색(`rounded-full border border-emerald-700 bg-emerald-700 px-4 py-1.5 text-sm font-semibold text-white hover:bg-emerald-800`).
+- 검색어가 있을 때만 `초기화` 링크(기본 칩 스타일)를 보여줍니다.
+- 검색어는 카테고리 선택·페이지 이동 링크에도 유지됩니다. 검색 결과가 없으면 빈 목록 박스에 "‘키워드’에 해당하는 뉴스가 없습니다."를 씁니다.
+
 ## 6. 뉴스 카드
 
 현재 `src/components/article-card.tsx` 구현이 기준입니다.

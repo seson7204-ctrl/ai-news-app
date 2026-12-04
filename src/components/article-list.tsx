@@ -1,4 +1,4 @@
-import { count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import { ArticleCard } from "./article-card";
@@ -12,15 +12,30 @@ const GRID_CLASS = "grid gap-5 md:grid-cols-2 lg:grid-cols-3";
 export async function ArticleList({
   page,
   categoryId = null,
+  query = "",
 }: {
   page: number;
   categoryId?: number | null;
+  query?: string;
 }) {
   let rows;
   let totalPages;
   let currentPage;
   try {
-    const filter = categoryId === null ? undefined : eq(articles.categoryId, categoryId);
+    // 검색어는 한국어·영어 제목과 요약, 원문 발췌에서 대소문자 구분 없이 찾는다.
+    // LIKE의 와일드카드 문자(% _ \\)는 글자 그대로 찾도록 이스케이프한다.
+    const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+    const filter = and(
+      categoryId === null ? undefined : eq(articles.categoryId, categoryId),
+      query === ""
+        ? undefined
+        : or(
+            ilike(articles.titleKo, pattern),
+            ilike(articles.titleOrig, pattern),
+            ilike(articles.summaryKo, pattern),
+            ilike(articles.snippet, pattern),
+          ),
+    );
     const [{ total }] = await db
       .select({ total: count() })
       .from(articles)
@@ -54,9 +69,11 @@ export async function ArticleList({
   if (rows.length === 0) {
     return (
       <p className="rounded-2xl border border-dashed border-emerald-200 bg-white px-6 py-12 text-center text-emerald-900/60">
-        {categoryId === null
-          ? "아직 수집된 뉴스가 없습니다."
-          : "이 카테고리에는 아직 기사가 없습니다."}
+        {query !== ""
+          ? `‘${query}’에 해당하는 뉴스가 없습니다.`
+          : categoryId === null
+            ? "아직 수집된 뉴스가 없습니다."
+            : "이 카테고리에는 아직 기사가 없습니다."}
       </p>
     );
   }
@@ -76,6 +93,7 @@ export async function ArticleList({
         page={currentPage}
         totalPages={totalPages}
         categoryId={categoryId}
+        query={query}
       />
     </>
   );

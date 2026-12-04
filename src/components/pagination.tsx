@@ -5,6 +5,8 @@ type PaginationProps = {
   totalPages: number;
   // 선택된 카테고리. 페이지를 넘겨도 필터가 유지되게 링크에 싣는다.
   categoryId?: number | null;
+  // 검색어. 페이지를 넘겨도 검색이 유지되게 링크에 싣는다.
+  query?: string;
 };
 
 // 현재 페이지 앞뒤로 보여줄 페이지 수
@@ -16,12 +18,13 @@ const itemDefault = `${itemBase} border-emerald-200 bg-white font-medium text-em
 const itemCurrent = `${itemBase} border-emerald-700 bg-emerald-700 font-semibold text-white`;
 const itemDisabled = `${itemBase} border-emerald-100 bg-white font-medium text-emerald-800 opacity-40`;
 
-function hrefFor(page: number, categoryId?: number | null) {
+function hrefFor(page: number, categoryId?: number | null, query?: string) {
   const params = new URLSearchParams();
+  if (query) params.set("q", query);
   if (categoryId) params.set("category", String(categoryId));
   if (page !== 1) params.set("page", String(page));
-  const query = params.toString();
-  return query ? `/dashboard?${query}` : "/dashboard";
+  const qs = params.toString();
+  return qs ? `/dashboard?${qs}` : "/dashboard";
 }
 
 // 첫·마지막 페이지는 항상 보여주고, 현재 페이지 앞뒤 SIBLINGS개를 함께 보여준다.
@@ -47,11 +50,13 @@ function NavButton({
   target,
   disabled,
   categoryId,
+  query,
 }: {
   label: string;
   target: number;
   disabled: boolean;
   categoryId?: number | null;
+  query?: string;
 }) {
   if (disabled) {
     return (
@@ -61,13 +66,13 @@ function NavButton({
     );
   }
   return (
-    <Link href={hrefFor(target, categoryId)} className={itemDefault}>
+    <Link href={hrefFor(target, categoryId, query)} className={itemDefault}>
       {label}
     </Link>
   );
 }
 
-export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
+export function Pagination({ page, totalPages, categoryId, query }: PaginationProps) {
   if (totalPages <= 1) return null;
 
   const isFirst = page <= 1;
@@ -78,8 +83,8 @@ export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
       aria-label="페이지 이동"
       className="mt-10 flex flex-wrap items-center justify-center gap-1.5"
     >
-      <NavButton label="처음" target={1} disabled={isFirst} categoryId={categoryId} />
-      <NavButton label="이전" target={page - 1} disabled={isFirst} categoryId={categoryId} />
+      <NavButton label="처음" target={1} disabled={isFirst} categoryId={categoryId} query={query} />
+      <NavButton label="이전" target={page - 1} disabled={isFirst} categoryId={categoryId} query={query} />
 
       {pageItems(page, totalPages).map((item, i) =>
         item === "gap" ? (
@@ -91,14 +96,14 @@ export function Pagination({ page, totalPages, categoryId }: PaginationProps) {
             {item}
           </span>
         ) : (
-          <Link key={item} href={hrefFor(item, categoryId)} className={itemDefault}>
+          <Link key={item} href={hrefFor(item, categoryId, query)} className={itemDefault}>
             {item}
           </Link>
         ),
       )}
 
-      <NavButton label="다음" target={page + 1} disabled={isLast} categoryId={categoryId} />
-      <NavButton label="끝" target={totalPages} disabled={isLast} categoryId={categoryId} />
+      <NavButton label="다음" target={page + 1} disabled={isLast} categoryId={categoryId} query={query} />
+      <NavButton label="끝" target={totalPages} disabled={isLast} categoryId={categoryId} query={query} />
     </nav>
   );
 }

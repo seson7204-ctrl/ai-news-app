@@ -27,14 +27,20 @@ async function loadCategories() {
 }
 
 // 카테고리 목록과 기사 수를 읽어 칩 바를 그린다. `전체`는 클라이언트 쪽에서 붙인다.
-export async function CategoryBar({ selectedId }: { selectedId: number | null }) {
+export async function CategoryBar({
+  selectedId,
+  query = "",
+}: {
+  selectedId: number | null;
+  query?: string;
+}) {
   let data;
   try {
     data = await loadCategories();
   } catch (error) {
     console.error("카테고리를 불러오지 못했습니다.", error);
     return (
-      <p className="mb-6 text-sm text-red-700">카테고리를 불러오지 못했습니다.</p>
+      <p className="flex-1 text-sm text-red-700">카테고리를 불러오지 못했습니다.</p>
     );
   }
 
@@ -42,6 +48,7 @@ export async function CategoryBar({ selectedId }: { selectedId: number | null })
     <CategoryBarClient
       total={data.total}
       selectedId={selectedId}
+      query={query}
       items={data.items}
     />
   );
