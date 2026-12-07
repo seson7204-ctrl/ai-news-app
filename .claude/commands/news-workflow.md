@@ -1,4 +1,7 @@
-C:\Users\User\Documents\SEDAR-AI-Practice\day02\ai-news-collector\.claude\commands/폴더안에 news-workflow.md을 만들어줘
+---
+description: 뉴스 수집기 앱의 새 기능 개발 워크플로우 (브랜치 생성 → 개발 → 커밋 → main 병합)
+argument-hint: [브랜치-이름]
+---
 
 뉴스 수집기 앱에서 새 기능을 개발하기 위한 워크플로우입니다.
 아래 단계를 **순서대로** 실행하세요. 각 단계가 끝나기 전에는 다음 단계로 넘어가지 마세요.
