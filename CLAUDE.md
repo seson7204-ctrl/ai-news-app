@@ -4,9 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Status
 
-Only the unmodified `create-next-app` scaffold exists (Next.js 16.5, React 19, TypeScript, App Router, Tailwind v4, ESLint, `src/` dir, alias `@/*` → `src/*`). No app code, test runner, or git repo yet. `PRD.md` (Korean) is the source of truth for what to build; many items in its section 9 ("미결정 사항") are still undecided — ask before assuming (runtime: localhost vs Vercel, Notion MCP connection, Notion target DB/properties, per-feed article limit, when to purge old articles).
+The app is substantially built (Next.js 16.5, React 19, TypeScript, App Router, Tailwind v4, ESLint, Prettier, `src/` dir, alias `@/*` → `src/*`). Git repo exists, `main` is the default branch. `PRD.md` (Korean) is the source of truth for what to build; items in its section 9 ("미결정 사항") that are still undecided — ask before assuming.
 
-The PRD's stack packages (Clerk, Drizzle + Neon, Anthropic SDK, rss-parser, Notion MCP) are **not installed yet**.
+Installed and in use: Clerk (`@clerk/nextjs`, `src/proxy.ts` protects every route except `/`), Drizzle + Neon, Anthropic SDK (`src/lib/ai/`, default model `claude-haiku-5-5` via `ANTHROPIC_MODEL`), `rss-parser` (`src/lib/rss/`; 24h window, max 20 per feed). All mutations are server actions in `src/app/dashboard/*-actions.ts` (no API routes). There is no test runner.
 
 ## UI guide
 
@@ -20,11 +20,13 @@ npm run build   # production build
 npm run lint    # eslint (flat config, eslint.config.mjs)
 ```
 
-No test script is configured, so there is no single-test command yet.
+Also: `npm run db:seed` (seeds categories). `db:generate`/`db:migrate`/`db:push`/`db:studio` exist but must not be run against the live DB (see Data model). No test script is configured, so there is no single-test command.
+
+A PostToolUse hook in `.claude/settings.json` runs Prettier on edited `.js/.jsx/.ts/.tsx` files (it uses `jq`).
 
 ## Slash commands
 
-Project commands live in `.claude/commands/`.
+Project commands live in `.claude/commands/`; the project skill `/convention-check` (`.claude/skills/convention-check/`) reviews changes against `conventions.md` before commit (manual only).
 
 - `/news-workflow [branch-name]` — new-feature workflow (`.claude/commands/news-workflow.md`). Run the steps in order:
   1. Check the current state (`git status`, current branch). If not on `main`, warn (and mention uncommitted changes), ask before running `git checkout main`, and stop if the user declines.
@@ -39,7 +41,7 @@ Project commands live in `.claude/commands/`.
 
 `AGENTS.md` states this Next.js version has breaking changes versus common knowledge. Read the relevant guide in `node_modules/next/dist/docs/` before writing Next.js code, and heed deprecation notices. `next dev` rewrites the `AGENTS.md` block, so leave it in place.
 
-## Planned architecture (from PRD.md)
+## Architecture (from PRD.md; implementation may differ where noted)
 
 Single-user personal app that collects English AI news, has Claude translate/summarize/categorize it into Korean cards, and saves chosen items to Notion.
 
@@ -50,7 +52,7 @@ Single-user personal app that collects English AI news, has Claude translate/sum
   - RSS parsing: `rss-parser` (PRD's suggestion, not final).
 - **Cards**: Korean title + Korean summary, newest first, with a 'NOTION 저장' button. Category filter includes an "all" view. Source, date, original link and category badge on cards are undecided.
 - **Categories**: user-editable CRUD at any time. Default drafts: 모델/연구, 기업/투자, 제품/서비스, 규제/윤리, 기타. Deleting a category moves its articles to `기타`. No automatic re-classification; a manual "재분류" button re-runs Claude over existing articles with the current categories.
-- **Notion save**: via Notion MCP server (PRD leans toward a local MCP server using an Integration token for this server-side app; final choice undecided); the saved state (`notionPageUrl`) turns the card's button into "저장됨" to prevent duplicates.
+- **Notion save**: implemented with the plain Notion REST API (`src/lib/notion/save-article.ts`, `fetch` to `/v1/pages`, env `NOTION_API_KEY` and `NOTION_DATABASE_ID`), not MCP as the PRD suggested. The saved state (`notionPageUrl`) turns the card's button into "저장됨" to prevent duplicates.
 - **Retention**: articles auto-deleted after 30 days (Notion content unaffected).
 - **Data model** (Drizzle/Postgres): `src/db/schema.ts` mirrors the *actual* tables in Neon project `ai-news20261202`, not the PRD draft: `categories(id, userId, name, slug, color, createdAt)`, `articles(id, userId, source, url, titleOrig, titleKo?, summaryKo?, categoryId? → set null, publishedAt?, notionPageUrl?, createdAt, author?, snippet?)`, unique on `(userId, url)` / `(userId, name)`. The DB has 4 applied migrations but `drizzle/` has only 2, so never run `db:generate`/`db:migrate`/`db:push` against it. Reads don't filter by `userId` (single-owner app).
 - **Secrets**: Clerk, Neon, Claude, Notion keys live in env vars and must stay server-side.
