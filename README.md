@@ -112,3 +112,8 @@ src/
 - [`PRD.md`](./PRD.md): 제품 요구사항과 미결정 사항
 - [`ui.md`](./ui.md): UI 스타일 가이드(색상, 타이포그래피, 카드, 상태 화면)
 - [`CLAUDE.md`](./CLAUDE.md): Claude Code 작업 지침
+
+## 사용한 플러그인
+
+- Frontend Design: UI 디자인 품질 향상
+- commit-commands: 깃 워크플로 자동화
