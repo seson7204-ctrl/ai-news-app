@@ -24,6 +24,19 @@ export function FetchNewsButton() {
         {isPending ? "가져오는 중…" : "뉴스 가져오기"}
       </button>
 
+      {isPending ? (
+        <p
+          role="status"
+          className="flex items-center gap-2 text-sm text-emerald-900/60"
+        >
+          <span
+            aria-hidden="true"
+            className="size-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700"
+          />
+          새 뉴스를 가져와 번역하는 중입니다…
+        </p>
+      ) : null}
+
       {!isPending && state?.ok === false ? (
         <p
           role="alert"

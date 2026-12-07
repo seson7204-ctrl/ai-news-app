@@ -175,7 +175,8 @@
 
 ## 8. 상태 화면
 
-- **로딩**: 카드 모양의 스켈레톤(`animate-pulse`, `bg-emerald-100` 블록)을 같은 그리드에 보여줍니다. `ArticleListSkeleton`을 재사용합니다.
+- **로딩**: 카드 모양의 스켈레톤(`animate-pulse`, `bg-emerald-100` 블록)을 같은 그리드에 보여줍니다. `ArticleListSkeleton`을 재사용합니다. 각 스켈레톤 카드(`ArticleCardSkeleton`)는 실제 카드처럼 배지·제목·원제·요약·푸터 자리를 나눠 보여줍니다. 높이는 `h-56`이고, 배지·제목 블록은 `bg-emerald-100`, 원제·요약·푸터 같은 보조 블록은 `bg-emerald-50`을 씁니다.
+- **뉴스 가져오는 중**: '뉴스 가져오기' 버튼 아래에 `size-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700` 스피너와 `새 뉴스를 가져와 번역하는 중입니다…`를 `role="status"`로 보여줍니다.
 - **빈 목록**: 점선 테두리 박스를 가운데 정렬로 둡니다. `rounded-2xl border border-dashed border-emerald-200 bg-white/60 p-12 text-center text-sm text-emerald-900/60` 안에 "아직 가져온 뉴스가 없습니다. '뉴스 가져오기'를 눌러보세요."를 씁니다.
 - **오류**: `rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700`, `role="alert"`를 붙입니다. 무엇이 실패했는지 한 문장으로 쓰고, 다시 시도할 수 있게 합니다.
 - **비로그인**: 가운데 정렬된 카드(`max-w-md`)에 제목, 안내 문구, 로그인 버튼을 둡니다. 현재 `page.tsx`를 따릅니다.

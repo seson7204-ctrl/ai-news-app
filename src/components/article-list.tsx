@@ -99,14 +99,31 @@ export async function ArticleList({
   );
 }
 
+export function ArticleCardSkeleton() {
+  return (
+    <div className="flex h-56 flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+      <div className="h-5 w-20 rounded-full bg-emerald-100" />
+      <div className="mt-4 h-5 w-4/5 rounded bg-emerald-100" />
+      <div className="mt-2 h-4 w-3/5 rounded bg-emerald-50" />
+      <div className="mt-4 space-y-2">
+        <div className="h-3.5 rounded bg-emerald-50" />
+        <div className="h-3.5 w-11/12 rounded bg-emerald-50" />
+      </div>
+      <div className="mt-auto h-6 w-24 rounded-full bg-emerald-50" />
+    </div>
+  );
+}
+
 export function ArticleListSkeleton() {
   return (
-    <div className={GRID_CLASS} aria-busy="true">
+    <div
+      className={`${GRID_CLASS} animate-pulse`}
+      role="status"
+      aria-busy="true"
+      aria-label="뉴스를 불러오는 중"
+    >
       {Array.from({ length: PAGE_SIZE }).map((_, i) => (
-        <div
-          key={i}
-          className="h-56 animate-pulse rounded-2xl border border-emerald-100 bg-white"
-        />
+        <ArticleCardSkeleton key={i} />
       ))}
     </div>
   );
