@@ -101,7 +101,7 @@ export async function ArticleList({
 
 export function ArticleCardSkeleton() {
   return (
-    <div className="flex h-56 flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm">
+    <div className="flex h-80 flex-col rounded-xl border border-emerald-900/10 bg-white p-6">
       <div className="h-5 w-20 rounded-full bg-emerald-100" />
       <div className="mt-4 h-5 w-4/5 rounded bg-emerald-100" />
       <div className="mt-2 h-4 w-3/5 rounded bg-emerald-50" />
@@ -109,7 +109,7 @@ export function ArticleCardSkeleton() {
         <div className="h-3.5 rounded bg-emerald-50" />
         <div className="h-3.5 w-11/12 rounded bg-emerald-50" />
       </div>
-      <div className="mt-auto h-6 w-24 rounded-full bg-emerald-50" />
+      <div className="mt-auto h-9 w-24 rounded-lg bg-emerald-50" />
     </div>
   );
 }

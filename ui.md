@@ -4,14 +4,14 @@
 
 ## 1. 디자인 원칙
 
-- **깔끔함**: 장식을 줄이고 여백과 얇은 테두리로 영역을 나눕니다. 그림자는 `shadow-sm`이 기본이고, hover일 때만 `shadow-md`를 씁니다.
+- **깔끔함**: 장식을 줄이고 여백과 얇은 테두리로 영역을 나눕니다. 카드가 아닌 영역의 그림자는 `shadow-sm`을 기본으로 합니다. 뉴스 카드의 그림자는 6장을 따릅니다.
 - **읽기 편함**: 본문은 `leading-7` 이상의 줄 간격을 쓰고 대비를 충분히 줍니다. 한 줄이 너무 길어지지 않도록 콘텐츠 폭은 `max-w-5xl`로 제한합니다.
 - **한 가지 강조색**: 에메랄드 하나만 강조색으로 씁니다. 상태 표시(오류 등)에만 다른 색을 씁니다.
 - **한국어 우선**: 한국어 제목과 요약이 시각적으로 가장 눈에 띄어야 합니다. 영어 원제는 보조 정보로 취급합니다.
 
 ## 2. 색상
 
-모든 색은 Tailwind 기본 팔레트를 씁니다. 임의 hex 값은 쓰지 않습니다.
+모든 색은 Tailwind 기본 팔레트를 씁니다. 임의 hex 값은 쓰지 않습니다. **뉴스 카드 안의 글자**는 읽기 대비를 위해 중립색(slate)을 쓰고, 에메랄드는 카테고리·링크·hover에만 씁니다(6장). 아래 표는 카드 밖의 영역에 적용합니다.
 
 | 용도 | 클래스 |
 | --- | --- |
@@ -35,10 +35,13 @@
 | --- | --- |
 | 페이지 제목 | `text-2xl font-bold tracking-tight text-emerald-950` |
 | 페이지 설명 | `mt-1.5 text-sm text-emerald-900/60` |
-| 카드 제목(한국어) | `text-lg font-bold leading-snug tracking-tight` |
-| 카드 원제(영어) | `text-sm leading-snug text-emerald-900/50` |
-| 카드 요약 | `text-[15px] leading-7 text-emerald-950/80` |
-| 메타 정보(출처·날짜) | `text-xs` |
+| 카드 제목(한국어) | `text-lg font-bold leading-normal tracking-tight text-slate-950 break-keep wrap-break-word` |
+| 카드 원제(영어) | `line-clamp-2 text-[13px] leading-5 text-slate-500`, `lang="en"` |
+| 카드 요약 | `text-[15px] leading-7 text-slate-700 break-keep wrap-break-word` |
+| 카드 출처 | `text-xs font-semibold text-slate-900` |
+| 카드 날짜 | `text-xs tabular-nums text-slate-500` |
+
+- 한국어 문장에는 `break-keep`을 붙여 단어 중간에서 줄이 바뀌지 않게 합니다.
 
 ## 4. 레이아웃
 
@@ -122,18 +125,22 @@
 
 현재 `src/components/article-card.tsx` 구현이 기준입니다.
 
-- **컨테이너**: `flex flex-col rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md`
-- **상단 메타 줄**: `카테고리 배지 · 출처 · 날짜` 순서입니다.
-  - 배지: `rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white`
-  - 출처: `font-medium text-emerald-800`
-  - 날짜: `text-emerald-900/60`, 한국어 형식(예: `2026년 12월 3일`), 시간대는 `Asia/Seoul`입니다.
-- **제목**: 한국어 제목(굵게) 아래에 영어 원제(흐리게)를 둡니다.
-- **요약**: 한국어 요약이 남는 높이를 채웁니다(`flex-1`). 이렇게 하면 같은 줄의 카드 하단이 정렬됩니다.
-- **푸터**: `border-t border-emerald-50 pt-4`로 본문과 나눕니다. 왼쪽에 `원문 보기 ↗`(새 탭, `rel="noopener noreferrer"`)를 두고, 오른쪽에 Notion 저장 상태를 둡니다.
-  - 저장 전: `뉴스 저장` 버튼(클릭하면 Notion 데이터베이스에 저장, 저장 중에는 `저장 중…`으로 바뀌고 비활성화) — `rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50`
-  - 저장 후: `✓ 저장됨` — `rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100`. Notion 페이지로 연결되는 링크입니다.
+읽는 순서는 `분류·출처·날짜 → 한국어 제목 → 영어 원제 → 요약 → 동작`입니다.
 
-- **삭제 버튼**: 카드 오른쪽 상단(`absolute right-3 top-3`, 카드 컨테이너에 `relative`)에 `×` 아이콘 버튼을 둡니다(`src/components/delete-news-button.tsx`). `size-8 rounded-full text-emerald-900/60 hover:bg-red-50 hover:text-red-700`, `aria-label="뉴스 삭제"`. 누르면 DB에서 기사를 삭제하고 카드가 사라집니다. 삭제 중에는 `…`로 바뀌고 비활성화되며, 실패하면 버튼 아래에 오류 문구를 보여줍니다. 메타 줄에는 `pr-8`을 줘서 버튼과 겹치지 않게 합니다.
+- **컨테이너**: `group relative flex flex-col rounded-xl border border-emerald-900/10 bg-white p-6`
+- **상단 메타 줄**: `카테고리 태그 · 출처 · 날짜` 순서이며, 구분 점 없이 간격과 굵기로 구분합니다(`flex flex-wrap items-center gap-x-2.5 gap-y-1 pr-9`).
+  - 카테고리 태그: `rounded-md bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800`
+  - 날짜: 한국어 형식(예: `2026년 12월 3일`), 시간대는 `Asia/Seoul`입니다.
+- **제목**: 한국어 제목 아래에 영어 원제(최대 2줄)를 둡니다. 제목이 원문 링크(새 탭, `rel="noopener noreferrer"`)이며, `after:absolute after:inset-0`으로 **카드 전체가 클릭 영역**이 됩니다. 카드 안의 다른 버튼·링크는 `relative z-10`으로 그 위에 둡니다.
+- **요약**: 남는 높이를 채웁니다(`flex-1`). 이렇게 하면 같은 줄의 카드 하단이 정렬됩니다. 요약은 자르지 않습니다.
+- **푸터**: `border-t border-slate-100 pt-4`. 왼쪽에 `원문 보기 ↗`(제목 링크를 안내하는 표시, `aria-hidden`), 오른쪽에 Notion 저장 상태를 둡니다.
+  - 저장 전: `뉴스 저장` 버튼(저장 중에는 `저장 중…`, 비활성화) — `h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 hover:border-emerald-600 hover:bg-emerald-50 hover:text-emerald-800`
+  - 저장 후: `✓ 저장됨`(Notion 페이지 링크) — `inline-flex h-9 items-center rounded-lg bg-emerald-50 px-3.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100`
+- **hover**: 카드가 살짝 뜨고 테두리·그림자·제목색이 함께 바뀝니다.
+  - 카드: `transition duration-200 ease-out hover:-translate-y-0.5 hover:border-emerald-600/40 hover:shadow-lg hover:shadow-emerald-900/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0`
+  - 제목: `group-hover:text-emerald-800`, 화살표: `group-hover:translate-x-0.5 group-hover:-translate-y-0.5`
+- **키보드 포커스**: 제목 링크에 포커스하면 카드 전체에 외곽선을 보여줍니다(`focus-visible:after:outline-2 focus-visible:after:outline-emerald-600`).
+- **삭제 버튼**: 카드 오른쪽 상단(`absolute right-3 top-3 z-10`)의 `×` 아이콘 버튼입니다(`src/components/delete-news-button.tsx`). `size-9 rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-700`, `aria-label="뉴스 삭제"`. 누르면 DB에서 기사를 삭제하고 카드가 사라집니다. 삭제 중에는 `…`로 바뀌고 비활성화되며, 실패하면 버튼 아래에 오류 문구를 보여줍니다.
 
 ### 카드 목록 그리드
 
@@ -175,7 +182,7 @@
 
 ## 8. 상태 화면
 
-- **로딩**: 카드 모양의 스켈레톤(`animate-pulse`, `bg-emerald-100` 블록)을 같은 그리드에 보여줍니다. `ArticleListSkeleton`을 재사용합니다. 각 스켈레톤 카드(`ArticleCardSkeleton`)는 실제 카드처럼 배지·제목·원제·요약·푸터 자리를 나눠 보여줍니다. 높이는 `h-56`이고, 배지·제목 블록은 `bg-emerald-100`, 원제·요약·푸터 같은 보조 블록은 `bg-emerald-50`을 씁니다.
+- **로딩**: 카드 모양의 스켈레톤(`animate-pulse`, `bg-emerald-100` 블록)을 같은 그리드에 보여줍니다. `ArticleListSkeleton`을 재사용합니다. 각 스켈레톤 카드(`ArticleCardSkeleton`)는 실제 카드처럼 배지·제목·원제·요약·푸터 자리를 나눠 보여줍니다. 높이는 `h-80`, 모서리는 카드와 같은 `rounded-xl`이고, 배지·제목 블록은 `bg-emerald-100`, 원제·요약·푸터 같은 보조 블록은 `bg-emerald-50`을 씁니다.
 - **뉴스 가져오는 중**: '뉴스 가져오기' 버튼 아래에 `size-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700` 스피너와 `새 뉴스를 가져와 번역하는 중입니다…`를 `role="status"`로 보여줍니다.
 - **빈 목록**: 점선 테두리 박스를 가운데 정렬로 둡니다. `rounded-2xl border border-dashed border-emerald-200 bg-white/60 p-12 text-center text-sm text-emerald-900/60` 안에 "아직 가져온 뉴스가 없습니다. '뉴스 가져오기'를 눌러보세요."를 씁니다.
 - **오류**: `rounded-lg border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700`, `role="alert"`를 붙입니다. 무엇이 실패했는지 한 문장으로 쓰고, 다시 시도할 수 있게 합니다.

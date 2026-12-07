@@ -29,7 +29,7 @@ export function SaveNewsButton({
         href={savedUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+        className="relative z-10 inline-flex h-9 items-center rounded-lg bg-emerald-50 px-3.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
       >
         ✓ 저장됨
       </a>
@@ -37,12 +37,12 @@ export function SaveNewsButton({
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="relative z-10 flex flex-col items-end gap-1">
       <button
         type="button"
         onClick={handleClick}
         disabled={isPending}
-        className="rounded-full border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+        className="h-9 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:border-emerald-600 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isPending ? "저장 중…" : "뉴스 저장"}
       </button>

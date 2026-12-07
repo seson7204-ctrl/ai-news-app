@@ -25,13 +25,13 @@ export function DeleteNewsButton({ articleId }: { articleId: number }) {
   }
 
   return (
-    <div className="absolute right-3 top-3 flex flex-col items-end gap-1">
+    <div className="absolute right-3 top-3 z-10 flex flex-col items-end gap-1">
       <button
         type="button"
         onClick={handleClick}
         disabled={isPending}
         aria-label="뉴스 삭제"
-        className="flex size-8 items-center justify-center rounded-full text-lg leading-none text-emerald-900/60 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex size-9 items-center justify-center rounded-lg text-lg leading-none text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isPending ? "…" : "×"}
       </button>
