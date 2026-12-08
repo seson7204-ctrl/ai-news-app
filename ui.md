@@ -68,6 +68,9 @@
   - 클래스: `rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800`. 숫자는 `font-mono`로 씁니다.
   - 불러오는 중에는 `h-7 w-24 animate-pulse rounded-full bg-emerald-100` 스켈레톤을, DB 조회에 실패하면 배지를 숨깁니다(목록 영역이 오류를 보여줍니다).
 - **섹션 간격**: 제목 영역 → 카테고리 바 → 카드 목록 순서이고, 사이 간격은 `mb-6`~`mb-8`입니다.
+- **앱 푸터**: 모든 화면 맨 아래에 둡니다(`src/components/footer.tsx`, 루트 `layout.tsx`에서 렌더링). 내용이 짧아도 화면 바닥에 붙습니다(`body`가 `flex flex-col`, `main`이 `flex-1`).
+  - 클래스: `border-t border-emerald-100 bg-white`, 안쪽은 `mx-auto max-w-5xl px-6 py-6 text-center text-xs text-emerald-900/60`.
+  - 문구: `Copyright 2026 AI 뉴스 수집기. Powered by Claude.`
 
 ## 5. 카테고리 바
 
