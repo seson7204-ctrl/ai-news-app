@@ -83,6 +83,7 @@ export default function DashboardPage({
             <Suspense fallback={<NewsCountBadgeSkeleton />}>
               <NewsCountBadge />
             </Suspense>
+
           </div>
           <FetchNewsButton />
         </div>
